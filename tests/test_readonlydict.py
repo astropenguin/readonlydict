@@ -6,15 +6,19 @@ from typing import assert_type
 from readonlydict import ReadonlyDict
 
 # static-type tests
-assert_type(ReadonlyDict(a=0), ReadonlyDict[str, int])
-assert_type(ReadonlyDict({"a": 0}), ReadonlyDict[str, int])
-assert_type(ReadonlyDict({"a": 0}, b="1"), ReadonlyDict[str, int | str])
-assert_type(ReadonlyDict({"a": 0}.items()), ReadonlyDict[str, int])
-assert_type(ReadonlyDict({"a": 0}.items(), b="1"), ReadonlyDict[str, int | str])
+# (type checkers differ in whether they widen literals, so use non-literal values)
+INT = int("0")
+STR = str(0)
+
+assert_type(ReadonlyDict(a=INT), ReadonlyDict[str, int])
+assert_type(ReadonlyDict({"a": INT}), ReadonlyDict[str, int])
+assert_type(ReadonlyDict({"a": INT}, b=STR), ReadonlyDict[str, int | str])
+assert_type(ReadonlyDict({"a": INT}.items()), ReadonlyDict[str, int])
+assert_type(ReadonlyDict({"a": INT}.items(), b=STR), ReadonlyDict[str, int | str])
 assert_type(ReadonlyDict.fromkeys(["a", "b"]), ReadonlyDict[str, None])
-assert_type(ReadonlyDict.fromkeys(["a", "b"], 0), ReadonlyDict[str, int])
-assert_type(ReadonlyDict({"a": "0"}) | {"b": 1}, ReadonlyDict[str, int | str])
-assert_type({"a": "0"} | ReadonlyDict(b=1), dict[str, int | str])
+assert_type(ReadonlyDict.fromkeys(["a", "b"], INT), ReadonlyDict[str, int])
+assert_type(ReadonlyDict({"a": STR}) | {"b": INT}, ReadonlyDict[str, int | str])
+assert_type({"a": STR} | ReadonlyDict(b=INT), dict[str, int | str])
 
 
 # runtime tests

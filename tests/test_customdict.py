@@ -1,5 +1,5 @@
 # standard library
-from collections.abc import Iterable, Mapping
+from collections.abc import Hashable, Iterable, Mapping
 from copy import copy
 from typing import TYPE_CHECKING, Any, TypeVar, assert_type, overload
 
@@ -7,9 +7,9 @@ from typing import TYPE_CHECKING, Any, TypeVar, assert_type, overload
 from readonlydict import Items, ReadonlyDict
 
 # type variables
-K = TypeVar("K")
+K = TypeVar("K", bound=Hashable)
 V = TypeVar("V")
-K2 = TypeVar("K2")
+K2 = TypeVar("K2", bound=Hashable)
 V2 = TypeVar("V2")
 
 
@@ -17,11 +17,15 @@ class CustomDict(ReadonlyDict[K, V]):
     if TYPE_CHECKING:
         # fmt:off
         @overload
-        def __new__(cls, **kwargs: V) -> "CustomDict[str, V]": ...
+        def __new__(cls, iterable: Items[K, V], /) -> "CustomDict[K, V]": ...  # pyright: ignore
         @overload
         def __new__(cls, iterable: Items[K, V], /, **kwargs: V2) -> "CustomDict[K | str, V | V2]": ...
         @overload
+        def __new__(cls, mapping: Mapping[K, V], /) -> "CustomDict[K, V]": ...  # pyright: ignore
+        @overload
         def __new__(cls, mapping: Mapping[K, V], /, **kwargs: V2) -> "CustomDict[K | str, V | V2]": ...
+        @overload
+        def __new__(cls, **kwargs: V2) -> "CustomDict[str, V2]": ...
         def __new__(cls, *args: Any, **kwargs: Any) -> Any: ... # type: ignore[misc]
 
         @overload
@@ -38,15 +42,19 @@ class CustomDict(ReadonlyDict[K, V]):
 
 
 # static-type tests
-assert_type(CustomDict(a=0), CustomDict[str, int])
-assert_type(CustomDict({"a": 0}), CustomDict[str, int])
-assert_type(CustomDict({"a": 0}, b="1"), CustomDict[str, int | str])
-assert_type(CustomDict({"a": 0}.items()), CustomDict[str, int])
-assert_type(CustomDict({"a": 0}.items(), b="1"), CustomDict[str, int | str])
+# (type checkers differ in whether they widen literals, so use non-literal values)
+INT = int("0")
+STR = str(0)
+
+assert_type(CustomDict(a=INT), CustomDict[str, int])
+assert_type(CustomDict({"a": INT}), CustomDict[str, int])
+assert_type(CustomDict({"a": INT}, b=STR), CustomDict[str, int | str])
+assert_type(CustomDict({"a": INT}.items()), CustomDict[str, int])
+assert_type(CustomDict({"a": INT}.items(), b=STR), CustomDict[str, int | str])
 assert_type(CustomDict.fromkeys(["a", "b"]), CustomDict[str, None])
-assert_type(CustomDict.fromkeys(["a", "b"], 0), CustomDict[str, int])
-assert_type(CustomDict({"a": "0"}) | {"b": 1}, CustomDict[str, int | str])
-assert_type({"a": "0"} | CustomDict(b=1), dict[str, int | str])
+assert_type(CustomDict.fromkeys(["a", "b"], INT), CustomDict[str, int])
+assert_type(CustomDict({"a": STR}) | {"b": INT}, CustomDict[str, int | str])
+assert_type({"a": STR} | CustomDict(b=INT), dict[str, int | str])
 
 
 # runtime tests
