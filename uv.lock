@@ -1021,9 +1021,6 @@ wheels = [
 name = "readonlydict"
 version = "2.1.1"
 source = { editable = "." }
-dependencies = [
-    { name = "typing-extensions" },
-]
 
 [package.dev-dependencies]
 dev = [
@@ -1043,7 +1040,6 @@ dev = [
 dev = ">=3.11.5"
 
 [package.metadata]
-requires-dist = [{ name = "typing-extensions", specifier = ">=4" }]
 
 [package.metadata.requires-dev]
 dev = [
