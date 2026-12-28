@@ -1,36 +1,31 @@
 __all__ = ["HashableMapping", "Item", "Items", "ReadonlyDict"]
-__version__ = "2.1.1"
+__version__ = "2.2.0"
 
 # standard library
 from collections.abc import Hashable, Iterable, Iterator, Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, overload
-
-# dependencies
-from typing_extensions import Self
+from typing import TYPE_CHECKING, Any, Self, TypeVar, overload
 
 # type variables
 K = TypeVar("K", bound=Hashable)
-V = TypeVar("V", covariant=True)
+V_co = TypeVar("V_co", covariant=True)
 K2 = TypeVar("K2", bound=Hashable)
 V2 = TypeVar("V2")
 
 
 # public features
-Item = tuple[K, V]
+Item = tuple[K, V_co]
 """Type alias of a key-value pair for mapping."""
 
 
-Items = Iterable[Item[K, V]]
+Items = Iterable[Item[K, V_co]]
 """Type alias of key-value pairs for mapping."""
 
 
-class HashableMapping(Hashable, Mapping[K, V]):
+class HashableMapping(Hashable, Mapping[K, V_co]):
     """Abstract base class for mapping objects that are also hashable."""
 
-    pass
 
-
-class ReadonlyDict(HashableMapping[K, V]):
+class ReadonlyDict(HashableMapping[K, V_co]):
     """Drop-in read-only dictionary with 100% typing and runtime compatibility.
 
     - ``ReadonlyDict()`` -> New empty read-only dictionary.
@@ -49,23 +44,22 @@ class ReadonlyDict(HashableMapping[K, V]):
         will be raised when the hash is computed.
     """
 
-    _data: dict[K, V]
+    _data: dict[K, V_co]
     _hash: int | None
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     # methods for initialization
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     if TYPE_CHECKING:
-
         # fmt: off
         @overload
-        def __new__(cls, iterable: Items[K, V], /) -> Self: ...  # pyright: ignore
+        def __new__(cls, iterable: Items[K, V_co], /) -> Self: ...  # pyright: ignore
         @overload
-        def __new__(cls, iterable: Items[K, V], /, **kwargs: V2) -> "ReadonlyDict[K | str, V | V2]": ...
+        def __new__(cls, iterable: Items[K, V_co], /, **kwargs: V2) -> "ReadonlyDict[K | str, V_co | V2]": ...
         @overload
-        def __new__(cls, mapping: Mapping[K, V], /) -> Self: ...  # pyright: ignore
+        def __new__(cls, mapping: Mapping[K, V_co], /) -> Self: ...  # pyright: ignore
         @overload
-        def __new__(cls, mapping: Mapping[K, V], /, **kwargs: V2) -> "ReadonlyDict[K | str, V | V2]": ...
+        def __new__(cls, mapping: Mapping[K, V_co], /, **kwargs: V2) -> "ReadonlyDict[K | str, V_co | V2]": ...
         @overload
         def __new__(cls, **kwargs: V2) -> "ReadonlyDict[str, V2]": ...
         # fmt: on
@@ -95,7 +89,7 @@ class ReadonlyDict(HashableMapping[K, V]):
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     # methods for instantiation
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    def __getitem__(self, key: K, /) -> V:
+    def __getitem__(self, key: K, /) -> V_co:
         """Return ``self[key]``."""
         return self._data[key]
 
@@ -138,14 +132,14 @@ class ReadonlyDict(HashableMapping[K, V]):
             with printer.group(len(name) + 1, f"{name}(", ")"):
                 printer.pretty(self._data)
 
-    def __or__(self, value: Mapping[K2, V2], /) -> "ReadonlyDict[K | K2, V | V2]":
+    def __or__(self, value: Mapping[K2, V2], /) -> "ReadonlyDict[K | K2, V_co | V2]":
         """Return ``self|value``."""
         if not isinstance(value, Mapping):  # pyright: ignore
             return NotImplemented
 
-        return self.__class__(self._data | dict(value))  # pyright: ignore
+        return self.__class__(self._data | dict(value))  # pyright: ignore # ty: ignore
 
-    def __ror__(self, value: Mapping[K2, V2], /) -> dict[K | K2, V | V2]:
+    def __ror__(self, value: Mapping[K2, V2], /) -> dict[K | K2, V_co | V2]:
         """Return ``value|self``."""
         if not isinstance(value, Mapping):  # pyright: ignore
             return NotImplemented
