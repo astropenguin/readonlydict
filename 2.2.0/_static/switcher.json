@@ -1,0 +1,27 @@
+[
+    {
+        "name": "2.2 (latest)",
+        "version": "2.2.0",
+        "url": "https://astropenguin.github.io/readonlydict/"
+    },
+    {
+        "name": "2.1",
+        "version": "2.1.1",
+        "url": "https://astropenguin.github.io/readonlydict/2.1.1/"
+    },
+    {
+        "name": "2.0",
+        "version": "2.0.0",
+        "url": "https://astropenguin.github.io/readonlydict/2.0.0/"
+    },
+    {
+        "name": "1.1",
+        "version": "1.1.0",
+        "url": "https://astropenguin.github.io/readonlydict/1.1.0/"
+    },
+    {
+        "name": "1.0",
+        "version": "1.0.0",
+        "url": "https://astropenguin.github.io/readonlydict/1.0.0/"
+    }
+]
