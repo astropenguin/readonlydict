@@ -1,11 +1,10 @@
 # standard library
 from collections.abc import Iterable, Mapping
 from copy import copy
-from typing import TYPE_CHECKING, Any, TypeVar, overload
+from typing import TYPE_CHECKING, Any, TypeVar, assert_type, overload
 
 # dependencies
 from readonlydict import Items, ReadonlyDict
-from typing_extensions import assert_type
 
 # type variables
 K = TypeVar("K")
@@ -16,7 +15,6 @@ V2 = TypeVar("V2")
 
 class CustomDict(ReadonlyDict[K, V]):
     if TYPE_CHECKING:
-
         # fmt:off
         @overload
         def __new__(cls, **kwargs: V) -> "CustomDict[str, V]": ...
