@@ -26,7 +26,7 @@ class CustomDict(ReadonlyDict[K, V]):
         def __new__(cls, mapping: Mapping[K, V], /, **kwargs: V2) -> "CustomDict[K | str, V | V2]": ...
         @overload
         def __new__(cls, **kwargs: V2) -> "CustomDict[str, V2]": ...
-        def __new__(cls, *args: Any, **kwargs: Any) -> Any: ... # type: ignore[misc]
+        def __new__(cls, *args: Any, **kwargs: Any) -> Any: ...  # type: ignore[misc]
 
         @overload
         @classmethod
@@ -55,6 +55,19 @@ assert_type(CustomDict.fromkeys(["a", "b"]), CustomDict[str, None])
 assert_type(CustomDict.fromkeys(["a", "b"], INT), CustomDict[str, int])
 assert_type(CustomDict({"a": STR}) | {"b": INT}, CustomDict[str, int | str])
 assert_type({"a": STR} | CustomDict(b=INT), dict[str, int | str])
+
+if TYPE_CHECKING:
+    cd = CustomDict(a=INT)
+
+    # in-place changes
+    cd["a"] = INT  # type: ignore
+    del cd["a"]  # type: ignore
+    cd.update({"a": INT})  # type: ignore
+
+    # incompatible types
+    c0: CustomDict[str, str] = CustomDict(a=INT)  # type: ignore
+    c1: CustomDict[str, int] = cd | {"b": STR}  # type: ignore
+    c2: CustomDict[str, int] = ReadonlyDict(a=INT)  # type: ignore
 
 
 # runtime tests

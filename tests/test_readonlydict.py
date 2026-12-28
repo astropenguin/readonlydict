@@ -1,6 +1,8 @@
+# pyright: reportUnnecessaryTypeIgnoreComment=error
+
 # standard library
 from copy import copy
-from typing import assert_type
+from typing import TYPE_CHECKING, assert_type
 
 # dependencies
 from readonlydict import ReadonlyDict
@@ -19,6 +21,43 @@ assert_type(ReadonlyDict.fromkeys(["a", "b"]), ReadonlyDict[str, None])
 assert_type(ReadonlyDict.fromkeys(["a", "b"], INT), ReadonlyDict[str, int])
 assert_type(ReadonlyDict({"a": STR}) | {"b": INT}, ReadonlyDict[str, int | str])
 assert_type({"a": STR} | ReadonlyDict(b=INT), dict[str, int | str])
+
+if TYPE_CHECKING:
+    rd = ReadonlyDict(a=INT)
+
+    # wrong arguments
+    ReadonlyDict(0)  # type: ignore
+    ReadonlyDict([0])  # type: ignore
+    ReadonlyDict({"a": INT}, {"b": INT})  # type: ignore
+    ReadonlyDict.fromkeys(0)  # type: ignore
+    ReadonlyDict.fromkeys(["a"], value=INT)  # type: ignore
+
+    # unhashable keys
+    ReadonlyDict([([], INT)])  # type: ignore
+    ReadonlyDict.fromkeys([[]])  # type: ignore
+
+    # in-place changes
+    rd["a"] = INT  # type: ignore
+    del rd["a"]  # type: ignore
+    rd.clear()  # type: ignore
+    rd.pop("a")  # type: ignore
+    rd.popitem()  # type: ignore
+    rd.setdefault("a", INT)  # type: ignore
+    rd.update({"a": INT})  # type: ignore
+
+    # wrong operands and keys
+    rd | 0  # type: ignore
+    0 | rd  # type: ignore
+    rd[0]  # type: ignore
+
+    # incompatible types
+    r0: ReadonlyDict[int, int] = ReadonlyDict(a=INT)  # type: ignore
+    r1: ReadonlyDict[str, str] = ReadonlyDict(a=INT)  # type: ignore
+    r2: ReadonlyDict[str, int] = ReadonlyDict({"a": INT}, b=STR)  # type: ignore
+    r3: ReadonlyDict[str, int] = ReadonlyDict.fromkeys(["a"])  # type: ignore
+    r4: ReadonlyDict[str, int] = rd | {"b": STR}  # type: ignore
+    r5: ReadonlyDict[str, int] = {"a": INT}  # type: ignore
+    r6: dict[str, int] = rd  # type: ignore
 
 
 # runtime tests
