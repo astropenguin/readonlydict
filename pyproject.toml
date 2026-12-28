@@ -43,6 +43,7 @@ dev = [
   "mypy>=2",
   "myst-parser>=4",
   "pydata-sphinx-theme>=0.19",
+  "pyright>=1",
   "pytest>=9",
   "ruff>=0.17",
   "sphinx>=8",
