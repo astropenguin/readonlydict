@@ -137,7 +137,7 @@ class ReadonlyDict(HashableMapping[K, V_co]):
         if not isinstance(value, Mapping):  # pyright: ignore
             return NotImplemented
 
-        return self.__class__(self._data | dict(value))  # pyright: ignore
+        return self.__class__(self._data | dict(value))  # pyright: ignore # ty: ignore
 
     def __ror__(self, value: Mapping[K2, V2], /) -> dict[K | K2, V_co | V2]:
         """Return ``value|self``."""
