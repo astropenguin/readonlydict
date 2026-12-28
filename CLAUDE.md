@@ -1,5 +1,10 @@
 # CLAUDE.md
 
+## Issues
+
+- Add the labels that fit the issue (`bug`, `docs`, `env`, or `feature`).
+- Set the milestone to the next major version (e.g., `v3` if the current version is `v2.2.0`). Create the milestone if it does not exist.
+
 ## Commit messages
 
 - Start the subject with the GitHub issue number, followed by a short imperative summary in English: `#<issue number> <Summary>` (e.g., `#17 Update project dependencies`).
@@ -9,6 +14,7 @@
 
 ## Pull requests
 
+- If a pull request closes an issue, give it the same labels and milestone as the issue.
 - Merge with a merge commit (no squash or rebase) only after all checks pass and the user approves it.
 - Change the merge commit subject from the GitHub default to `#<PR number> Merge pull request from <owner>/<branch>` (e.g., `#18 Merge pull request from astropenguin/astropenguin/issue17`), and use the pull request title as the body.
 
