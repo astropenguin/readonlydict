@@ -1,3 +1,5 @@
+"""Drop-in read-only dictionary with 100% typing and runtime compatibility."""
+
 __all__ = ["HashableMapping", "Item", "Items", "ReadonlyDict"]
 __version__ = "2.2.0"
 
@@ -14,15 +16,15 @@ V2 = TypeVar("V2")
 
 # public features
 Item = tuple[K, V_co]
-"""Type alias of a key-value pair for mapping."""
+"""Type alias for a key-value pair of a mapping."""
 
 
 Items = Iterable[Item[K, V_co]]
-"""Type alias of key-value pairs for mapping."""
+"""Type alias for an iterable of key-value pairs of a mapping."""
 
 
 class HashableMapping(Hashable, Mapping[K, V_co]):
-    """Abstract base class for mapping objects that are also hashable."""
+    """Abstract base class for mappings that are also hashable."""
 
 
 class ReadonlyDict(HashableMapping[K, V_co]):
@@ -45,7 +47,10 @@ class ReadonlyDict(HashableMapping[K, V_co]):
     """
 
     _data: dict[K, V_co]
+    """Built-in dictionary that stores the key-value pairs."""
+
     _hash: int | None
+    """Cached hash value. It is ``None`` until the hash is computed."""
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     # methods for initialization
@@ -94,7 +99,7 @@ class ReadonlyDict(HashableMapping[K, V_co]):
         return self._data[key]
 
     def __iter__(self) -> Iterator[K]:
-        """Return ``iter(self).``"""
+        """Return ``iter(self)``."""
         return iter(self._data)
 
     def __len__(self) -> int:
@@ -105,7 +110,11 @@ class ReadonlyDict(HashableMapping[K, V_co]):
     # methods to be compatible with built-in dictionary
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     def copy(self) -> Self:
-        """Return a shallow copy of ``self``."""
+        """Return a shallow copy of ``self``.
+
+        Returns:
+            The dictionary itself, because it is immutable.
+        """
         return self
 
     # fmt: off
@@ -118,12 +127,24 @@ class ReadonlyDict(HashableMapping[K, V_co]):
     # fmt: on
     @classmethod
     def fromkeys(cls, iterable: Iterable[Any], value: Any = None, /) -> Any:
-        """Create a new read-only dictionary with keys from ``iterable``
-        and values set to ``value``."""
+        """Create a new read-only dictionary with given keys and a single value.
+
+        Args:
+            iterable: Iterable of keys.
+            value: Value shared by all the keys.
+
+        Returns:
+            New read-only dictionary.
+        """
         return cls(dict.fromkeys(iterable, value))
 
     def _repr_pretty_(self, printer: Any, cycle: bool, /) -> None:
-        """Define pretty printing rules for ``self``."""
+        """Define pretty printing rules of IPython for ``self``.
+
+        Args:
+            printer: Pretty printer of IPython.
+            cycle: Whether a reference cycle is detected.
+        """
         name = self.__class__.__name__
 
         if cycle:
